@@ -1,0 +1,12 @@
+Fontes incluidas (Google Fonts, uso e redistribuicao livres pela SIL Open Font License 1.1):
+
+POPPINS-*.TTF
+  Copyright 2014-2017 Indian Type Foundry (info@indiantypefoundry.com)
+InterTight-VariableFont_wght.ttf   (so na tela de WhatsApp, fora do Mac)
+  Copyright 2022 The Inter Project Authors (https://github.com/rsms/inter-tight)
+INSTRUMENTSERIF-ITALIC.TTF   (convertida de .woff2 pra .ttf, sem mudar o desenho)
+  Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is available with a FAQ at: https://openfontlicense.org
+(o aviso de licenca tambem vai dentro de cada arquivo .ttf)
