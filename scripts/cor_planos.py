@@ -31,6 +31,12 @@ for k, src_take in _takes.items():
     else:
         prm_k, a0, d0 = ajusta(src_take, *_jan[k], alvo_meio=0.28, alvo_alto=0.64, sat=0.24)
         print('bruto', k, ': antes', a0['luma'], a0['sat'], '| depois', d0['luma'], d0['sat'])
+        from grade import ajusta_pele, pele_depois
+        lp = pele_depois(src_take, *_jan[k], prm_k)
+        if lp and lp > 0.60:   # trava do 'branco demais': os rostos aprovados ficam entre 0,44 e 0,58
+            prm_k, a0, d0 = ajusta_pele(src_take, *_jan[k], alvo=dict(luma=0.50, sat=0.30))
+            print(f'  o rosto do take {k} sairia branco demais (luma {lp:.2f}): ancorei a pele em {d0["luma"]}. Pra fixar outro valor, use COR_PELE no edl')
+        elif lp: print(f'  pele do rosto no take {k}: luma {lp:.2f}')
     cube(prm_k, f'luts/RAW_{k}.cube'); LUT_TAKE[src_take] = (prm_k, f'luts/RAW_{k}.cube')
 if ids == ['takes']: sys.exit(0)
 class _Id:

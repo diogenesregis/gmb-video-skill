@@ -87,7 +87,8 @@ Quadro: 1080x1920, 29,97 qps. Tudo branco e sóbrio: nada de contorno de meme, c
     | advogado do direito do viajante | 0,580 | 0,320 | 0,739; 0,523; 0,521 |
     | quem contou o caso no modelo conversa | 0,440 | 0,257 | 0,591; 0,469; 0,453 |
 
-  - **Pessoa nova:** comece sem `COR_PELE` (a cor sai dos percentis do quadro: luma [0,010; 0,050; 0,28; 0,64; 0,90], saturação 0,24). Em sala escura isso clareia demais o rosto: se a pele ficar mais clara que ao vivo, ancore num número menor e anote na tabela. Nunca clareie pele escura pra bater com o número de outra pessoa.
+  - **Pessoa nova:** comece sem `COR_PELE`. A cor sai dos percentis do quadro (luma [0,010; 0,050; 0,28; 0,64; 0,90], saturação 0,24) e o script mede o rosto depois: se passar de 0,60 ele ancora a pele em 0,50 e avisa. Olhe a folha e, se precisar, fixe com `COR_PELE = dict(luma=…, sat=…)`. Sem `rgb`, o tom da pele não muda.
+  - **Nunca use o número de uma pessoa em outra.** O `rgb` de outra pele tinge a sala inteira, e a luma dela clareia pele escura.
   - Dois takes com pessoas diferentes: `COR_PELE = {'V': dict(...), 'E': dict(...)}`.
 - **Banco:** LUT por plano rumo ao mesmo clima, com pele natural: `dict(alvo_meio=0.26, alvo_alto=0.60, sat=0.31, mistura=0.7)`. Banco claro e chapado usa `mistura` de 0,35 a 0,8, senão granula ou estoura.
 

@@ -69,7 +69,7 @@ def ajusta_pele(src, ini, fim, alvo, meio=1.25, n=12):
     am = amostras(src, tempos)
     quad = np.concatenate([q[::3, ::3].reshape(-1, 3) for _, q, _ in am]); pele = np.concatenate([px for _, _, px in am])
     yq = quad @ LW; L = [float(np.percentile(yq, v)) for v in (2, 10, 50, 98)]
-    l0 = mede(pele)[0]; alvo_rgb = np.array(alvo['rgb'], np.float32)
+    l0 = mede(pele)[0]; alvo_rgb = np.array(alvo['rgb'], np.float32) if alvo.get('rgb') else None      # sem 'rgb': nao mexe no tom da pele
     p = {'dRB': {'sombras': 0, 'meios': 0, 'luzes': 0}, 'dG': {'sombras': 0, 'meios': 0, 'luzes': 0}, 'sat': 1.0}
     ancora = alvo['luma']
     for it in range(6):
@@ -81,8 +81,9 @@ def ajusta_pele(src, ini, fim, alvo, meio=1.25, n=12):
             if a > X[-1] + 1e-3 and b > Y[-1] + 1e-4: X.append(a); Y.append(b)
         p['curva'] = PchipInterpolator(X, Y)
         g = aplica(pele, p); c = g.mean(0)
-        p['dRB']['meios'] += ((alvo_rgb[0] - alvo_rgb[2]) - (c[0] - c[2])) * 0.8
-        p['dG']['meios'] += ((alvo_rgb[1] - (alvo_rgb[0] + alvo_rgb[2]) / 2) - (c[1] - (c[0] + c[2]) / 2)) * 0.8
+        if alvo_rgb is not None:
+            p['dRB']['meios'] += ((alvo_rgb[0] - alvo_rgb[2]) - (c[0] - c[2])) * 0.8
+            p['dG']['meios'] += ((alvo_rgb[1] - (alvo_rgb[0] + alvo_rgb[2]) / 2) - (c[1] - (c[0] + c[2]) / 2)) * 0.8
         for faixa in ('sombras', 'luzes'):   # vizinhas acompanham pela metade (sem degrau de cor)
             k = 0.5 if faixa == 'luzes' else 0.15   # na sombra quase nada: verde em preto vira veu
             p['dRB'][faixa] = p['dRB']['meios'] * k; p['dG'][faixa] = p['dG']['meios'] * k
@@ -93,6 +94,11 @@ def ajusta_pele(src, ini, fim, alvo, meio=1.25, n=12):
     antes = dict(zip(('luma', 'p90', 'sat'), [round(v, 3) for v in mede(pele)[:3]])); antes['rgb'] = mede(pele)[3].round(3).tolist()
     g = aplica(pele, p); depois = dict(zip(('luma', 'p90', 'sat'), [round(v, 3) for v in mede(g)[:3]])); depois['rgb'] = mede(g)[3].round(3).tolist()
     return p, antes, depois
+def pele_depois(src, ini, fim, p, n=8):
+    """luma da pele do rosto depois da grade 'p' (None se nao ha rosto): e o que diz se o rosto ficou branco demais"""
+    from pele import amostras, mede
+    am = amostras(src, [ini + (fim - ini) * (k + 0.5) / n for k in range(n)])
+    return mede(aplica(np.concatenate([px for _, _, px in am]), p))[0] if am else None
 def cube(p, path, n=33, mistura=1.0):
     g = np.linspace(0, 1, n)
     b, gg, r = np.meshgrid(g, g, g, indexing='ij')
